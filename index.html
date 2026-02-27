@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scoreboard ProLana (Respuestas)</title>
+  <style>
+    :root{
+      --bg:#0b0f17; --text:#e5e7eb; --muted:#9ca3af;
+      --panel: rgba(17,24,39,.65);
+      --panel2: rgba(2,6,23,.45);
+      --line: rgba(255,255,255,.08);
+      --accent:#22c55e; --danger:#ef4444;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; padding:28px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: radial-gradient(1200px 600px at 10% 0%, rgba(34,197,94,.12), transparent 60%),
+                  radial-gradient(900px 500px at 100% 0%, rgba(59,130,246,.12), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    .wrap{max-width:1100px;margin:0 auto;}
+    header{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+    h1{font-size:18px;margin:0 0 6px}
+    .sub{color:var(--muted);font-size:13px;line-height:1.4}
+    .pill{
+      display:inline-flex;gap:8px;align-items:center;
+      padding:6px 10px;border-radius:999px;
+      background: rgba(31,41,55,.85); border:1px solid var(--line);
+      color:var(--muted); font-size:12px;
+    }
+    .pill b{color:var(--text)}
+    .grid{display:grid;grid-template-columns: 1.05fr .95fr;gap:16px;align-items:start;}
+    @media (max-width: 920px){ .grid{grid-template-columns:1fr} }
+
+    .card{
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .hd{
+      padding:14px 14px 10px;
+      background: var(--panel);
+      border-bottom:1px solid var(--line);
+      display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    }
+    .bd{padding:14px}
+
+    textarea{
+      width:100%; min-height:220px; resize:vertical;
+      border-radius:12px; border:1px solid rgba(255,255,255,.10);
+      background: rgba(2,6,23,.55); color: var(--text);
+      padding:12px; font-size:13px; line-height:1.45; outline:none;
+    }
+    textarea:focus{border-color: rgba(34,197,94,.55); box-shadow: 0 0 0 3px rgba(34,197,94,.14);}
+
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    button{
+      appearance:none; cursor:pointer;
+      border-radius:12px; padding:10px 12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(31,41,55,.8);
+      color: var(--text);
+      font-size:13px; transition:.15s ease;
+    }
+    button:hover{transform:translateY(-1px); border-color: rgba(34,197,94,.35);}
+    button.primary{
+      background: linear-gradient(180deg, rgba(34,197,94,.95), rgba(34,197,94,.75));
+      border-color: rgba(34,197,94,.35);
+      color:#06110b; font-weight:800;
+    }
+    button.danger{ background: rgba(239,68,68,.14); border-color: rgba(239,68,68,.35); }
+
+    .err{display:none;color: rgba(239,68,68,.95);font-size:13px;margin-top:10px;}
+    .ok{display:none;color: rgba(34,197,94,.9);font-size:13px;margin-top:10px;}
+    .small{font-size:12px;color:var(--muted)}
+
+    .sectionTitle{
+      display:flex; justify-content:space-between; align-items:center; gap:12px;
+      margin: 10px 0 10px;
+    }
+    .sectionTitle h2{margin:0;font-size:14px}
+    .divider{height:1px;background:var(--line);margin:14px 0}
+
+    /* Scoreboard */
+    .qBlock{padding:12px;border:1px solid var(--line);border-radius:14px;background: rgba(15,23,42,.30);margin-bottom:12px;}
+    .qTop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+    .qName{font-size:13px;line-height:1.35}
+    .badge{
+      font-size:12px;color:var(--muted);
+      background: rgba(31,41,55,.8);
+      border:1px solid var(--line);
+      padding:4px 8px;border-radius:999px;white-space:nowrap;
+    }
+    .scoreGrid{
+      margin-top:10px;
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap:10px;
+    }
+    @media (max-width: 640px){ .scoreGrid{grid-template-columns:1fr} }
+
+    .scoreCard{
+      padding:10px 10px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(2,6,23,.35);
+    }
+    .scoreHead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .optText{font-size:13px;line-height:1.25}
+    .count{font-size:18px;font-weight:900}
+    .pct{font-size:12px;color:var(--muted)}
+    .bar{
+      margin-top:10px;height:8px;border-radius:999px;
+      background: rgba(255,255,255,.06);
+      overflow:hidden;border:1px solid rgba(255,255,255,.06);
+    }
+    .bar > div{height:100%;background: rgba(34,197,94,.85);width:0%}
+
+    /* Open responses */
+    .openList{display:grid;gap:10px}
+    .openItem{
+      padding:12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(2,6,23,.35);
+    }
+    .openMeta{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+    .openText{margin-top:8px;font-size:13px;line-height:1.4;white-space:pre-wrap}
+    code.k{
+      font-size:12px; color:#c7d2fe;
+      background: rgba(99,102,241,.12);
+      border:1px solid rgba(99,102,241,.18);
+      padding:2px 6px; border-radius:999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Scoreboard ProLana</h1>
+        <div class="sub">
+          Pega varios JSON (uno por línea) y verás:
+          <b>Top opciones</b> por pregunta (multiple choice) + <b>respuestas abiertas</b> abajo.
+        </div>
+      </div>
+      <div class="row">
+        <span class="pill">tokens: <b id="tokensPill">0</b></span>
+        <span class="pill">mc respuestas: <b id="mcPill">0</b></span>
+        <span class="pill">abiertas: <b id="openPill">0</b></span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Input -->
+      <div class="card">
+        <div class="hd">
+          <div class="row">
+            <span class="badge">Input</span>
+            <span class="small">Modo recomendado: varios JSON (uno por línea)</span>
+          </div>
+          <div class="row">
+            <button class="primary" id="btnParse">Procesar</button>
+            <button id="btnLoadExample">Ejemplo</button>
+            <button class="danger" id="btnClear">Limpiar</button>
+          </div>
+        </div>
+        <div class="bd">
+          <textarea id="input" spellcheck="false" placeholder="Pega aquí varios JSON, uno por línea..."></textarea>
+          <div class="small" style="margin-top:10px">
+            Tip: pega los logs como JSONL (uno por línea). Luego “Procesar”.
+          </div>
+          <div class="err" id="err"></div>
+          <div class="ok" id="ok"></div>
+
+          <div class="divider"></div>
+
+          <div class="row">
+            <label class="row" style="gap:8px">
+              <input type="checkbox" id="showTopN" checked />
+              <span class="small">Mostrar solo Top 3 por pregunta</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div class="card">
+        <div class="hd">
+          <div class="row">
+            <span class="badge">Scoreboard</span>
+            <span class="small">Popularidad por pregunta</span>
+          </div>
+          <div class="row">
+            <button id="btnCopyTSV">Copiar TSV</button>
+            <button id="btnDownload">Descargar .jsonl</button>
+          </div>
+        </div>
+        <div class="bd" id="output"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+
+    // ===== CONTEXTO (según tus pantallas) =====
+    // screen_0: Paso 1 de 2 (dos preguntas select)
+    // screen_1: Paso 2 de 2 (texto libre)
+    const FLOW_CONTEXT = {
+      screens: {
+        "screen_0": "Paso 1 de 2",
+        "screen_1": "Paso 2 de 2",
+      },
+      questions: {
+        "__Elige_una_opcin|0": "¿En qué paso te atoraste más al solicitar tu efectivo?",
+        "__Elige_una_opcin|1": "Imagina que vas a pedir $5,000. Con estas opciones, ¿cuál elegirías?",
+        "Escribe_tu_idea_aqu|0": "¿Qué mejorarías del beneficio en efectivo para volver a usarlo?",
+      }
+    };
+
+    // ===== Utils =====
+    function showErr(msg){ $("#err").textContent = msg; $("#err").style.display="block"; $("#ok").style.display="none"; }
+    function showOk(msg){ $("#ok").textContent = msg; $("#ok").style.display="block"; $("#err").style.display="none"; }
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+
+    function parseKey(k){
+      const m = /^screen_(\d+)_(.+)_(\d+)$/.exec(k);
+      if(!m) return { screen:"", questionSlug:k, qIndex:"" };
+      return { screen:`screen_${m[1]}`, questionSlug:m[2], qIndex:m[3] };
+    }
+
+    // Multiple-choice detection + parsing
+    // "3_D)_Saber_como_pagar"
+    // "2_20_días:_pagas_$5,754"
+    function parseOptionValue(v){
+      if(typeof v !== "string") return { isMC:false, raw:v, label:"", text:String(v??"") };
+
+      const m = /^(\d+)_/.exec(v);
+      if(!m) return { isMC:false, raw:v, label:"", text:v };
+
+      const rest = v.replace(/^(\d+)_/, "");
+      let label = "";
+      let text = rest;
+
+      const m2 = /^([A-Z])\)\_?(.+)$/.exec(rest);
+      if(m2){
+        label = m2[1];
+        text = m2[2];
+      }
+
+      text = text.replaceAll("_"," ").trim();
+
+      // consider MC if starts with number_ (we already have) AND is not super long open text
+      return { isMC:true, raw:v, label, text, idx:m[1] };
+    }
+
+    function questionText(slug, idx){
+      return FLOW_CONTEXT.questions[`${slug}|${idx}`] ||
+        slug.replaceAll("__"," / ").replaceAll("_"," ").trim();
+    }
+    function stepLabel(screen){ return FLOW_CONTEXT.screens[screen] || screen || "—"; }
+
+    // ===== Data build =====
+    function buildModel(jsonObjects){
+      // Flatten entries
+      const rows = [];
+      const tokens = new Set();
+
+      for(const obj of jsonObjects){
+        const token = obj.flow_token || "";
+        if(token) tokens.add(token);
+
+        for(const [k,v] of Object.entries(obj)){
+          if(k === "flow_token") continue;
+          const meta = parseKey(k);
+          const qText = questionText(meta.questionSlug, meta.qIndex);
+          const opt = parseOptionValue(v);
+
+          rows.push({
+            flow_token: token,
+            key: k,
+            screen: meta.screen,
+            step: stepLabel(meta.screen),
+            questionSlug: meta.questionSlug,
+            qIndex: meta.qIndex,
+            question: qText,
+            isMC: opt.isMC,
+            optionLabel: opt.label || "",
+            optionIdx: opt.idx || "",
+            optionText: opt.text,
+            rawValue: v
+          });
+        }
+      }
+
+      // Split MC vs open
+      const mc = rows.filter(r => r.isMC && r.screen === "screen_0"); // your MC is step 1
+      const open = rows.filter(r => !r.isMC || r.screen === "screen_1"); // open step 2
+
+      // Aggregate MC counts per question
+      // key: questionId = screen|slug|qIndex
+      const byQ = new Map();
+      for(const r of mc){
+        const qId = `${r.screen}|${r.questionSlug}|${r.qIndex}`;
+        if(!byQ.has(qId)){
+          byQ.set(qId, {
+            qId,
+            step: r.step,
+            screen: r.screen,
+            qIndex: r.qIndex,
+            question: r.question,
+            total: 0,
+            options: new Map(), // optKey -> {label,text,count}
+          });
+        }
+        const q = byQ.get(qId);
+        q.total += 1;
+        const optKey = `${r.optionLabel}|${r.optionText}`;
+        if(!q.options.has(optKey)){
+          q.options.set(optKey, { label:r.optionLabel, text:r.optionText, count:0 });
+        }
+        q.options.get(optKey).count += 1;
+      }
+
+      // Format aggregated list
+      const questions = Array.from(byQ.values()).sort((a,b)=>Number(a.qIndex)-Number(b.qIndex));
+      const openAnswers = open
+        .filter(r => r.screen === "screen_1") // only open question
+        .map(r => ({
+          flow_token: r.flow_token,
+          question: r.question,
+          text: String(r.rawValue ?? "").trim(),
+          key: r.key
+        }))
+        .filter(x => x.text.length > 0);
+
+      return { rows, questions, openAnswers, tokensCount: tokens.size, mcCount: mc.length };
+    }
+
+    // ===== Render =====
+    function render(model){
+      $("#tokensPill").textContent = model.tokensCount;
+      $("#mcPill").textContent = model.mcCount;
+      $("#openPill").textContent = model.openAnswers.length;
+
+      const topOnly = $("#showTopN").checked;
+      let html = "";
+
+      // Scoreboard
+      html += `<div class="sectionTitle">
+        <h2>Opciones más populares (multiple choice)</h2>
+        <span class="badge">Paso 1 de 2</span>
+      </div>`;
+
+      if(model.questions.length === 0){
+        html += `<div class="small muted">Aún no hay respuestas de opción múltiple. Pega más JSON y procesa.</div>`;
+      } else {
+        for(const q of model.questions){
+          const opts = Array.from(q.options.values())
+            .sort((a,b)=>b.count-a.count);
+
+          const shown = topOnly ? opts.slice(0,3) : opts;
+
+          html += `<div class="qBlock">
+            <div class="qTop">
+              <div class="qName"><b>${escapeHtml(q.question)}</b></div>
+              <span class="badge">${q.total} respuestas</span>
+            </div>
+            <div class="scoreGrid">`;
+
+          for(const o of shown){
+            const pct = q.total ? Math.round((o.count / q.total) * 100) : 0;
+            const label = o.label ? `${o.label})` : "";
+            const optText = label ? `${label} ${o.text}` : o.text;
+
+            html += `<div class="scoreCard">
+              <div class="scoreHead">
+                <div class="optText">${escapeHtml(optText)}</div>
+                <div style="text-align:right">
+                  <div class="count">${o.count}</div>
+                  <div class="pct">${pct}%</div>
+                </div>
+              </div>
+              <div class="bar"><div style="width:${pct}%"></div></div>
+            </div>`;
+          }
+
+          html += `</div></div>`;
+        }
+      }
+
+      // Open answers
+      html += `<div class="divider"></div>
+      <div class="sectionTitle">
+        <h2>Respuestas abiertas</h2>
+        <span class="badge">Paso 2 de 2</span>
+      </div>`;
+
+      if(model.openAnswers.length === 0){
+        html += `<div class="small muted">No hay respuestas abiertas aún.</div>`;
+      } else {
+        html += `<div class="openList">`;
+        for(const a of model.openAnswers){
+          html += `<div class="openItem">
+            <div class="openMeta">
+              <span class="badge">flow_token: <b style="color:var(--text)">${escapeHtml(a.flow_token || "—")}</b></span>
+              <code class="k">${escapeHtml(a.key)}</code>
+            </div>
+            <div class="small muted" style="margin-top:8px">${escapeHtml(a.question)}</div>
+            <div class="openText">${escapeHtml(a.text)}</div>
+          </div>`;
+        }
+        html += `</div>`;
+      }
+
+      $("#output").innerHTML = html;
+    }
+
+    // ===== Parse input =====
+    function parseInput(){
+      const text = $("#input").value.trim();
+      $("#err").style.display = "none";
+      $("#ok").style.display = "none";
+
+      if(!text){
+        showErr("Pega tus JSON (uno por línea) para poder procesarlos.");
+        $("#output").innerHTML = "";
+        return;
+      }
+
+      let jsonObjects = [];
+      try{
+        const lines = text.split("\n").map(l=>l.trim()).filter(Boolean);
+        jsonObjects = lines.map((l,i)=>{
+          try { return JSON.parse(l); }
+          catch(e){ throw new Error(`No pude parsear la línea ${i+1}. Asegúrate que sea JSON válido.`); }
+        });
+      } catch(e){
+        showErr(e.message || "JSON inválido.");
+        $("#output").innerHTML = "";
+        return;
+      }
+
+      const model = buildModel(jsonObjects);
+      showOk(`Listo ✅ Tokens: ${model.tokensCount} | MC: ${model.mcCount} | Abiertas: ${model.openAnswers.length}`);
+      render(model);
+
+      // store for export
+      window.__MODEL__ = { jsonObjects, model };
+    }
+
+    // ===== Export =====
+    function rowsToTSV(rows){
+      const headers = ["flow_token","paso","pregunta","q_index","opcion_label","opcion_text","raw_key","raw_value"];
+      const lines = [headers.join("\t")];
+      for(const r of rows){
+        const line = [
+          r.flow_token ?? "",
+          r.step ?? "",
+          r.question ?? "",
+          r.qIndex ?? "",
+          r.optionLabel ?? "",
+          r.optionText ?? "",
+          r.key ?? "",
+          String(r.rawValue ?? "").replaceAll("\t"," ").replaceAll("\n"," ")
+        ].join("\t");
+        lines.push(line);
+      }
+      return lines.join("\n");
+    }
+    function downloadText(filename, text, mime="text/plain"){
+      const blob = new Blob([text], {type:mime});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // ===== Wire UI =====
+    $("#btnParse").addEventListener("click", parseInput);
+
+    $("#btnLoadExample").addEventListener("click", ()=>{
+      const exampleLines = [
+        {"screen_0__Elige_una_opcin_0":"3_D)_Saber_como_pagar","screen_0__Elige_una_opcin_1":"2_20_días:_pagas_$5,754","screen_1_Escribe_tu_idea_aqu_0":"Todo excelente","flow_token":"3318944938"},
+        {"screen_0__Elige_una_opcin_0":"1_B)_Ingresar_mi_CLABE","screen_0__Elige_una_opcin_1":"1_15_días:_pagas_$5,580","screen_1_Escribe_tu_idea_aqu_0":"Que el pago fuera más claro","flow_token":"9988776655"},
+        {"screen_0__Elige_una_opcin_0":"3_D)_Saber_como_pagar","screen_0__Elige_una_opcin_1":"0_7_días:_pagas_$5,348","screen_1_Escribe_tu_idea_aqu_0":"","flow_token":"1122334455"},
+        {"screen_0__Elige_una_opcin_0":"3_D)_Saber_como_pagar","screen_0__Elige_una_opcin_1":"2_20_días:_pagas_$5,754","screen_1_Escribe_tu_idea_aqu_0":"Todo bien, solo más recordatorios","flow_token":"2233445566"},
+      ];
+      $("#input").value = exampleLines.map(o=>JSON.stringify(o)).join("\n");
+      parseInput();
+    });
+
+    $("#btnClear").addEventListener("click", ()=>{
+      $("#input").value = "";
+      $("#output").innerHTML = "";
+      $("#err").style.display="none";
+      $("#ok").style.display="none";
+      $("#tokensPill").textContent = "0";
+      $("#mcPill").textContent = "0";
+      $("#openPill").textContent = "0";
+      window.__MODEL__ = null;
+    });
+
+    $("#btnCopyTSV").addEventListener("click", async ()=>{
+      const m = window.__MODEL__?.model;
+      if(!m){ showErr("Primero procesa datos para poder copiar TSV."); return; }
+      const tsv = rowsToTSV(m.rows);
+      try{
+        await navigator.clipboard.writeText(tsv);
+        showOk("Copiado ✅ (TSV listo para Sheets/Excel/Notion).");
+      } catch(e){
+        showErr("No pude copiar al portapapeles. Usa Descargar si tu navegador lo bloquea.");
+      }
+    });
+
+    $("#btnDownload").addEventListener("click", ()=>{
+      const jsonObjects = window.__MODEL__?.jsonObjects;
+      if(!jsonObjects){ showErr("Primero procesa datos para descargar."); return; }
+      const jsonl = jsonObjects.map(o=>JSON.stringify(o)).join("\n");
+      downloadText("respuestas.jsonl", jsonl, "application/json");
+      showOk("Descargado ✅ respuestas.jsonl");
+    });
+
+  </script>
+</body>
+</html>
